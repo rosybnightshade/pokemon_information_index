@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pokemon Search</title>
+    <link rel="stylesheet" href="pokemon.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:ital,wght@0,400;0,700;1,400;1,700&family=Fascinate+Inline&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <div class="main">
+      <div class="title">
+        <h1>Pokemon Information Generator</h1>
+      </div>
+      <div class="pokemon-spec">
+        <label for="guess">CHOSE YOUR POKEMON: </label>
+        <input type="text" name="guess" id="guess" />
+
+        <button type="button" id="button">Enter</button>
+      </div>
+      <div class="types">
+        <h3>Types</h3>
+        <p id="type"></p>
+      </div>
+      <div class="attri">
+        <h3>Abilities</h3>
+        <p id="abilities"></p>
+        <h3>Held Items</h3>
+        <p id="held"></p>
+      </div>
+      <div class="sprites">
+        <img src="" id="pokemon-front-default" class="poke-sprite" />
+        <img src="" id="pokemon-back-default" class="poke-sprite" />
+      </div>
+      <div class="identity">
+        <h2 id="name"></h2>
+        <p id="gen"></p>
+      </div>
+    </div>
+    <script>
+      const userGuess = document.getElementById("guess").value.toLowerCase();
+
+      const button = document.getElementById("button");
+
+      const main = document.querySelector(".main");
+
+      button.addEventListener("click", () => {
+        const userGuess = document.getElementById("guess").value;
+        fetch(`https://pokeapi.co/api/v2/pokemon/${userGuess}`)
+          .then((res) => {
+            return res.json();
+          })
+          .then((data) => {
+            console.log(data);
+
+            const front_default = document.getElementById(
+              "pokemon-front-default"
+            );
+            const back_default = document.getElementById(
+              "pokemon-back-default"
+            );
+            const type = document.getElementById("type");
+            const abilities = document.getElementById("abilities");
+            const held_items = document.getElementById("held");
+            const pokemon_name = document.getElementById("name");
+            const generation = document.getElementById("gen");
+
+            front_default.setAttribute("src", data.sprites.front_default);
+            back_default.setAttribute("src", data.sprites.back_default);
+
+            type.innerHTML = `
+                <p> ${data.types.map((t) => t.type.name)} </p>
+                <img class="type-img" src="images/${data.types.map((t) => t.type.name)}.png">
+                `
+            abilities.innerHTML = `
+                <ul>
+                    ${data.abilities.map(a => `<li>${a.ability.name}</li>`).join('')}
+                </ul>
+            `;
+
+            if (data.held_items.length == 0) {
+              held_items.innerHTML = "No Held Items Available";
+            } else
+              held_items.innerHTML = `
+              <ul>
+                ${data.held_items.map((h) => `<li>${h.item.name}</li>`).join('')}
+              </ul>`;
+
+            pokemon_name.innerHTML = (data.species.name).toUpperCase();
+            generation.innerHTML = data.past_abilities.map(
+              (g) => g.generation.name
+            );
+          })
+          .catch((err) => {
+            console.log(err);
+          });
+      });
+    </script>
+  </body>
+</html>
